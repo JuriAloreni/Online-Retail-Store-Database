@@ -136,7 +136,15 @@ CREATE TABLE Payments (
 );
 
 /*بياناته */
-
+INSERT INTO Payments VALUES (101, 1, 1000.00, 'Credit Card', 'Paid', DATE '2026-11-14', 'T001');
+INSERT INTO Payments VALUES (102, 1, 1500.00, 'Credit Card', 'Pending', NULL, 'T002');
+INSERT INTO Payments VALUES (103, 2, 151.00, 'Apple Pay', 'Paid', DATE '2026-11-06', 'T003');
+INSERT INTO Payments VALUES (104, 3, 226.50, 'Apple Pay', 'Paid', DATE '2026-11-08', 'T004');
+INSERT INTO Payments VALUES (105, 4, 199.99, 'Credit Card', 'Paid', DATE '2026-11-10', 'T005');
+INSERT INTO Payments VALUES (106, 5, 170.00, 'Cash', 'Pending', NULL, 'T006');
+INSERT INTO Payments VALUES (107, 6, 450.00, 'Cash', 'Failed', DATE '2026-11-13', 'T007');
+COMMIT;
+SELECT * FROM Payments;
 
 /* الكويريز، حاليا 20 فقط */
 --Q1. Find the customers who have placed more than one order using GROUP BY + HAVING
