@@ -106,8 +106,11 @@ INSERT INTO Shopping_Cart VALUES (1, 2, 2, DATE '2026-11-14');
 INSERT INTO Shopping_Cart VALUES (2, 4, 1, DATE '2026-11-15');
 INSERT INTO Shopping_Cart VALUES (3, 5, 3, DATE '2026-11-16');
 INSERT INTO Shopping_Cart VALUES (4, 3, 1, DATE '2026-11-17');
+INSERT INTO Shopping_Cart VALUES (2, 1, 1, DATE '2026-11-18');
+INSERT INTO Shopping_Cart VALUES (3, 2, 2, DATE '2026-11-19');
+INSERT INTO Shopping_Cart VALUES (5, 4, 1, DATE '2026-11-20');
 SELECT * FROM Shopping_Cart;
-
+COMMIT;
 /* الكويريز، حاليا 20 فقط */
 --Q1. Find the customers who have placed more than one order using GROUP BY + HAVING
 Select c.customer_id , c.name , count(o.order_id)  total_orders
