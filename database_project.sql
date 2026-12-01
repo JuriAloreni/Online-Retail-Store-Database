@@ -46,6 +46,7 @@ INSERT INTO Products VALUES (4, 'Bluetooth Headphones', 199.99, 30, 3);
 INSERT INTO Products VALUES (5, 'Skincare Serum', 85.00, 25, 1);
 INSERT INTO Products VALUES (6, 'Cotton T-Shirt', 65.00, 40, 4);
 INSERT INTO Products VALUES (7, 'Database Systems Book', 120.00, 20, 5);
+COMMIT;
 SELECT * FROM Products;
 
 /* Ordersجدول ال */
