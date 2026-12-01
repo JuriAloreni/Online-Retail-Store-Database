@@ -12,6 +12,9 @@ INSERT INTO Customers VALUES (2, 'Nora Ali', 'nora@example.com', 'DEMO_HASH_002'
 INSERT INTO Customers VALUES (3, 'Maha Khalid', 'maha@example.com', 'DEMO_HASH_003', DATE '2026-11-03');
 INSERT INTO Customers VALUES (4, 'Lama Saad', 'lama@example.com', 'DEMO_HASH_004', DATE '2026-11-04');
 INSERT INTO Customers VALUES (5, 'Reem Omar', 'reem@example.com', 'DEMO_HASH_005', DATE '2026-11-05');
+INSERT INTO Customers VALUES (6, 'Huda Ali', 'huda@email.com', 'hash6', DATE '2026-12-02');
+INSERT INTO Customers VALUES (7, 'Nada Ahmed', 'nada@email.com', 'hash7', DATE '2026-12-02');
+COMMIT;
 SELECT * FROM Customers;
 
 /* categoriesجدول ال */
@@ -109,6 +112,10 @@ INSERT INTO Shopping_Cart VALUES (1, 2, 2, DATE '2026-11-14');
 INSERT INTO Shopping_Cart VALUES (2, 4, 1, DATE '2026-11-15');
 INSERT INTO Shopping_Cart VALUES (3, 5, 3, DATE '2026-11-16');
 INSERT INTO Shopping_Cart VALUES (4, 3, 1, DATE '2026-11-17');
+INSERT INTO Shopping_Cart VALUES (2, 1, 1, DATE '2026-11-18');
+INSERT INTO Shopping_Cart VALUES (3, 2, 2, DATE '2026-11-19');
+INSERT INTO Shopping_Cart VALUES (5, 4, 1, DATE '2026-11-20');    
+COMMIT;
 SELECT * FROM Shopping_Cart;
 
 /* الكويريز، حاليا 20 فقط */
