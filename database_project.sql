@@ -118,6 +118,26 @@ INSERT INTO Shopping_Cart VALUES (5, 4, 1, DATE '2026-11-20');
 COMMIT;
 SELECT * FROM Shopping_Cart;
 
+/* جدول الPayments */
+CREATE TABLE Payments (
+    payment_id INT PRIMARY KEY,
+    order_id INT NOT NULL,
+    amount NUMBER(10,2) NOT NULL CHECK (amount > 0),
+    payment_method VARCHAR(30) NOT NULL CHECK (
+        payment_method IN ('Apple Pay', 'Credit Card', 'Cash')
+    ),
+    payment_status VARCHAR(20) DEFAULT 'Pending' NOT NULL CHECK (
+        payment_status IN ('Paid', 'Pending', 'Failed', 'Refunded')
+    ),
+    payment_date DATE,
+    transaction_ref VARCHAR(40) NOT NULL UNIQUE,
+    CONSTRAINT fk_payment_order FOREIGN KEY (order_id)
+        REFERENCES Orders(order_id)
+);
+
+/*بياناته */
+
+
 /* الكويريز، حاليا 20 فقط */
 --Q1. Find the customers who have placed more than one order using GROUP BY + HAVING
 Select c.customer_id , c.name , count(o.order_id)  total_orders
