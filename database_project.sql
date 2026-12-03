@@ -28,7 +28,10 @@ INSERT INTO categories VALUES (2, 'Furniture');
 INSERT INTO categories VALUES (3, 'Electronics');
 INSERT INTO categories VALUES (4, 'Clothing');
 INSERT INTO categories VALUES (5, 'Books');
-SELECT * FROM categories;
+INSERT INTO Categories VALUES (6, 'Sports');
+INSERT INTO Categories VALUES (7, 'Home Appliances');
+COMMIT;
+SELECT * FROM Categories;
 
 /* Productsجدول ال */
 CREATE TABLE Products (
@@ -69,6 +72,8 @@ INSERT INTO Orders VALUES (3, 2, 2, 3, DATE '2026-11-08');
 INSERT INTO Orders VALUES (4, 3, 4, 1, DATE '2026-11-10');
 INSERT INTO Orders VALUES (5, 4, 5, 2, DATE '2026-11-12');
 INSERT INTO Orders VALUES (6, 5, 3, 1, DATE '2026-11-13');
+INSERT INTO Orders VALUES (7, 2, 3, 2, DATE '2026-11-18');
+COMMIT;
 SELECT * FROM Orders;
 
 /* Shipments جدول ال */
@@ -90,7 +95,9 @@ INSERT INTO Shipments VALUES (2, 2, 'Al Rawdah District, Jeddah', DATE '2026-11-
 INSERT INTO Shipments VALUES (3, 3, 'Al Safra District, Buraydah', DATE '2026-11-09', 'Delivered');
 INSERT INTO Shipments VALUES (4, 4, 'Al Olaya District, Al Khobar', DATE '2026-11-11', 'In Transit');
 INSERT INTO Shipments VALUES (5, 5, 'Al Narjis District, Riyadh', DATE '2026-11-13', 'Shipped');
-
+INSERT INTO Shipments VALUES (6, 6, 'Al Malaz District, Riyadh',DATE '2026-11-15', 'Shipped');
+INSERT INTO Shipments VALUES (7, 3, 'Al Yasmin District, Riyadh',DATE '2026-11-16', 'In Transit');
+COMMIT;
 SELECT * FROM Shipments;
 
 /* جدول ال Shopping cart */
