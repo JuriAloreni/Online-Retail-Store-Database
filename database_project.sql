@@ -647,3 +647,52 @@ WHERE price > (
     SELECT AVG(price)
     FROM Products
 );
+/* 5 التعديلات*/
+--1. UPDATE مع Subquery (IN) — رفع سعر منتجات تصنيف معين بنسبة 10%:
+UPDATE Products
+SET price = price * 1.10
+WHERE category_id IN (
+    SELECT category_id
+    FROM categories
+    WHERE category_name = 'Electronics'
+);
+--2. UPDATE مع Subquery (EXISTS) — تحديث كمية المخزون للمنتجات الموجودة في سلة التسوق:
+UPDATE Products p
+SET quantity_in_stock = quantity_in_stock - 1
+WHERE quantity_in_stock > 0
+  AND EXISTS (
+      SELECT 1
+      FROM Shopping_Cart sc
+      WHERE sc.product_id = p.product_id
+  );
+--3. DELETE مع Subquery (NOT IN) — حذف المنتجات التي ليس لها أي طلبات في جدول Orders
+DELETE FROM Products
+WHERE product_id NOT IN (
+    SELECT DISTINCT product_id
+    FROM Orders
+);
+--4. DELETE مع Subquery (EXISTS) — حذف عناصر السلة العائدة لعملاء سجلوا في تاريخ محدد:
+DELETE FROM Shopping_Cart sc
+WHERE EXISTS (
+    SELECT 1
+    FROM Customers c
+    WHERE c.customer_id = sc.customer_id
+      AND c.created_at < DATE '2026-11-03'
+);
+--5. ALTER (إضافة عمود مع قيد CHECK وتحديث قيمته عبر Subquery):
+ALTER TABLE Products
+ADD discounted_price NUMBER(10,2) CHECK (discounted_price >= 0);
+
+UPDATE Products p
+SET discounted_price = (
+    SELECT p.price * 0.90
+    FROM categories c
+    WHERE c.category_id = p.category_id
+      AND c.category_name = 'Electronics'
+)
+WHERE category_id IN (
+    SELECT category_id
+    FROM categories
+    WHERE category_name = 'Electronics'
+);
+COMMIT;
