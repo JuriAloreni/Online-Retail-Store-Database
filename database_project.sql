@@ -434,4 +434,73 @@ FROM categories c
 LEFT JOIN Products p ON c.category_id = p.category_id
 GROUP BY c.category_id, c.category_name;
 
-
+/*التعديلات*/
+Query 1 — INNER JOIN + Subquery
+Write an SQL query to display customer names, product names, and quantities for orders placed by customers who have made more than one order.
+SELECT
+    c.name AS customer_name,
+    p.name AS product_name,
+    o.quantity
+FROM Customers c
+INNER JOIN Orders o
+    ON c.customer_id = o.customer_id
+INNER JOIN Products p
+    ON o.product_id = p.product_id
+WHERE c.customer_id IN (
+    SELECT customer_id
+    FROM Orders
+    GROUP BY customer_id
+    HAVING COUNT(*) > 1
+)
+ORDER BY c.customer_id;
+Query 2 — LEFT JOIN + GROUP BY
+Write an SQL query to display all customers and the total number of orders placed by each customer, including customers who have not placed any orders.
+SELECT
+    c.customer_id,
+    c.name AS customer_name,
+    COUNT(o.order_id) AS total_orders
+FROM Customers c
+LEFT JOIN Orders o
+    ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.name
+ORDER BY c.customer_id;
+Query 3 — RIGHT JOIN + Subquery
+Write an SQL query using RIGHT JOIN and a subquery to display all products with a price greater than the average product price, including their order details if available.
+SELECT
+    p.product_id,
+    p.name AS product_name,
+    p.price,
+    o.order_id,
+    o.quantity
+FROM Orders o
+RIGHT JOIN Products p
+    ON o.product_id = p.product_id
+WHERE p.price > (
+    SELECT AVG(price)
+    FROM Products
+)
+ORDER BY p.product_id;
+Query 4 — FULL OUTER JOIN
+Write an SQL query to display all customers and their shopping cart information, including customers who have no items in their shopping carts.
+SELECT
+    c.customer_id,
+    c.name AS customer_name,
+    sc.product_id,
+    sc.quantity
+FROM Customers c
+FULL OUTER JOIN Shopping_Cart sc
+    ON c.customer_id = sc.customer_id
+ORDER BY c.customer_id;
+Query 5 — INNER JOIN + GROUP BY + HAVING
+Question: Write an SQL query to display products that have been ordered more than once, showing the number of orders and the total quantity sold.
+SELECT
+    p.product_id,
+    p.name AS product_name,
+    COUNT(o.order_id) AS total_orders,
+    SUM(o.quantity) AS total_quantity
+FROM Products p
+INNER JOIN Orders o
+    ON p.product_id = o.product_id
+GROUP BY p.product_id, p.name
+HAVING COUNT(o.order_id) > 1
+ORDER BY total_orders DESC;
