@@ -620,3 +620,30 @@ FROM Products
 WHERE name = 'Laptop Dell Inspiron'
 );
 COMMIT;
+
+/* 4 التعديلات*/
+-- Q21 count the total number of customers
+SELECT COUNT(*) AS Total_Customers
+FROM Customers;
+-- Q22 calculate the total quantity of products in stock
+SELECT SUM(quantity_in_stock) AS Total_Stock
+FROM Products;
+-- Q23 calculate the average product price for each category
+SELECT category_id,
+       AVG(price) AS Average_Price
+FROM Products
+GROUP BY category_id;
+--Q24 count the total number of orders for each customer and display customer names
+SELECT c.name,
+COUNT(o.order_id) AS Total_Orders
+FROM Orders o
+JOIN Customers c
+ON o.customer_id = c.customer_id
+GROUP BY c.name
+-- Q25 display products with prices above the average price
+SELECT name, price
+FROM Products
+WHERE price > (
+    SELECT AVG(price)
+    FROM Products
+);
