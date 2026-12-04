@@ -434,7 +434,7 @@ FROM categories c
 LEFT JOIN Products p ON c.category_id = p.category_id
 GROUP BY c.category_id, c.category_name;
 
-/*التعديلات*/
+/* 1 التعديلات*/
 Query 1 — INNER JOIN + Subquery
 Write an SQL query to display customer names, product names, and quantities for orders placed by customers who have made more than one order.
 SELECT
@@ -504,3 +504,119 @@ INNER JOIN Orders o
 GROUP BY p.product_id, p.name
 HAVING COUNT(o.order_id) > 1
 ORDER BY total_orders DESC;
+
+/* 2 التعديلات*/
+--VIWE 1 update تعديل كمية النتج في سلة العميل 
+UPDATE Customer_Cart_Details
+SET quantity = 3
+WHERE customer_id = 1
+AND product_id = 1;
+
+
+
+
+--VIWE 1 delete حذف منتج من سلة العميل
+DELETE FROM Customer_Cart_Details
+WHERE customer_id = 1
+AND product_id = 2;
+
+
+--VIWE 2 update تعديل اسم العميل WITH TRIGGER 
+CREATE OR REPLACE TRIGGER trg_update_customer_activity
+INSTEAD OF UPDATE ON Customer_Activity_Summary
+FOR EACH ROW
+BEGIN
+    UPDATE Customers
+    SET name = :NEW.name
+    WHERE customer_id = :OLD.customer_id;
+END;
+
+
+UPDATE Customer_Activity_Summary
+SET name = 'Sara Mohammed'
+WHERE customer_id = 1;
+
+--VIWE 2 delete حذف عميل باستخدام trigger
+CREATE OR REPLACE TRIGGER trg_delete_customer_activity
+INSTEAD OF DELETE ON Customer_Activity_Summary
+FOR EACH ROW
+BEGIN
+    DELETE FROM Customers
+    WHERE customer_id = :OLD.customer_id;
+END;
+
+DELETE FROM Customer_Activity_Summary
+WHERE customer_id = 7;
+
+
+
+--VIWE 3 update تعديل سعر منتج
+UPDATE Product_Catalog_Details
+SET price = 2800
+WHERE product_id = 1;
+
+--VIWE 3 delete حذف منتج 
+DELETE FROM Product_Catalog_Details
+WHERE product_id = 7;
+
+
+--VIWE 4 with trigger  update تعديل اسم فئة
+CREATE OR REPLACE TRIGGER trg_update_category_summary
+INSTEAD OF UPDATE ON Category_Inventory_Summary
+FOR EACH ROW
+BEGIN
+    UPDATE Categories
+    SET category_name = :NEW.category_name
+    WHERE category_id = :OLD.category_id;
+END;
+
+UPDATE Category_Inventory_Summary
+SET category_name = 'Technology'
+WHERE category_id = 3;
+
+/* 3 التعديلات*/
+--Add a new product to the inventory.                                                                                        
+INSERT INTO Products
+VALUES (
+8, 'Football', 90.00, 30,
+(SELECT category_id
+FROM Categories
+WHERE category_name = 'Sports')
+);
+COMMIT; 
+--2. Retrieve the total sales for a specific product.                                                                                                           
+SELECT name, price *
+(SELECT SUM(quantity)
+FROM Orders
+WHERE product_id = 2) AS total_sales
+FROM Products
+WHERE product_id = 2;       
+--3. Find the most popular product (highest quantity sold).                                                                                                            
+SELECT product_id, name
+FROM Products
+WHERE product_id IN (
+SELECT product_id
+FROM Orders
+GROUP BY product_id
+HAVING SUM(quantity) >= ALL (
+SELECT SUM(quantity)
+FROM Orders
+GROUP BY product_id
+));
+--4. List all customers who made a purchase in the last month.                                                         
+SELECT customer_id, name
+FROM Customers
+WHERE customer_id IN (
+SELECT customer_id
+FROM Orders
+WHERE order_date BETWEEN DATE '2026-11-01'
+AND DATE '2026-11-30');
+--5. Update the quantity in stock for a specific product.                                                                   
+UPDATE Products
+SET quantity_in_stock = 25
+WHERE product_id = (
+SELECT product_id
+FROM Products
+WHERE name = 'Laptop Dell Inspiron'
+);
+COMMIT;
