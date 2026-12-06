@@ -50,8 +50,9 @@ INSERT INTO Products VALUES (2, 'Wireless Mouse', 75.50, 50, 3);
 INSERT INTO Products VALUES (3, 'Office Desk Chair', 450.00, 10, 2);
 INSERT INTO Products VALUES (4, 'Bluetooth Headphones', 199.99, 30, 3);
 INSERT INTO Products VALUES (5, 'Skincare Serum', 85.00, 25, 1);
-INSERT INTO Products VALUES (6, 'Cotton T-Shirt', 65.00, 40, 4);
+INSERT INTO Products VALUES (6, 'USB-C Cable', 29.90, 40, 3);
 INSERT INTO Products VALUES (7, 'Database Systems Book', 120.00, 20, 5);
+INSERT INTO Products VALUES (9, 'Cotton T-Shirt', 65.00, 40, 4);
 COMMIT;
 SELECT * FROM Products;
 
