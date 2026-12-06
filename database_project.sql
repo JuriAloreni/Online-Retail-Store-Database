@@ -623,18 +623,15 @@ WHERE name = 'Laptop Dell Inspiron'
 COMMIT;
 
 /* 4 التعديلات*/
--- Q21 Count customers who have placed more than one order, grouped by registration year/month
-SELECT TO_CHAR(c.created_at, 'YYYY-MM') AS Registration_Month,
-       COUNT(DISTINCT c.customer_id) AS Active_Customers_Count
-FROM Customers c
-WHERE c.customer_id IN (
-    SELECT o.customer_id
-    FROM Orders o
-    GROUP BY o.customer_id
-    HAVING COUNT(o.order_id) >= 1
-)
-GROUP BY TO_CHAR(c.created_at, 'YYYY-MM')
-ORDER BY Registration_Month;
+-- Q21: Count the total number of active customers who have placed at least one order
+SELECT COUNT(*) AS Active_Customers_Count
+FROM Customers
+WHERE customer_id IN (
+    SELECT customer_id
+    FROM Orders
+    GROUP BY customer_id
+    HAVING COUNT(order_id) >= 1
+);
 
 -- Q22 Calculate total stock and total inventory value per category, filtering categories above a threshold
 SELECT cat.category_name,
@@ -675,12 +672,12 @@ ON o. order_id = pay.order_id
 GROUP BY .customer_id, c. name
 HAVING COUNT (pay .payment_id) >= 2;
 
--- Q25 Display products priced above the overall average price AND ordered at least once
+-- -- Q25: Display products priced above the overall average price AND ordered at least once
 SELECT p.product_id,
        p.name AS Product_Name,
        p.price,
        (
-           SELECT ROUND(AVG(price), 2)
+           SELECT AVG(price)
            FROM Products
        ) AS Overall_Avg_Price
 FROM Products p
