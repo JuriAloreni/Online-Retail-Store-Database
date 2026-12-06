@@ -623,31 +623,78 @@ WHERE name = 'Laptop Dell Inspiron'
 COMMIT;
 
 /* 4 التعديلات*/
--- Q21 count the total number of customers
-SELECT COUNT(*) AS Total_Customers
-FROM Customers;
--- Q22 calculate the total quantity of products in stock
-SELECT SUM(quantity_in_stock) AS Total_Stock
-FROM Products;
--- Q23 calculate the average product price for each category
-SELECT category_id,
-       AVG(price) AS Average_Price
-FROM Products
-GROUP BY category_id;
---Q24 count the total number of orders for each customer and display customer names
-SELECT c.name,
-COUNT(o.order_id) AS Total_Orders
-FROM Orders o
-JOIN Customers c
-ON o.customer_id = c.customer_id
-GROUP BY c.name
--- Q25 display products with prices above the average price
-SELECT name, price
-FROM Products
-WHERE price > (
+-- Q21 Count customers who have placed more than one order, grouped by registration year/month
+SELECT TO_CHAR(c.created_at, 'YYYY-MM') AS Registration_Month,
+       COUNT(DISTINCT c.customer_id) AS Active_Customers_Count
+FROM Customers c
+WHERE c.customer_id IN (
+    SELECT o.customer_id
+    FROM Orders o
+    GROUP BY o.customer_id
+    HAVING COUNT(o.order_id) >= 1
+)
+GROUP BY TO_CHAR(c.created_at, 'YYYY-MM')
+ORDER BY Registration_Month;
+
+-- Q22 Calculate total stock and total inventory value per category, filtering categories above a threshold
+SELECT cat.category_name,
+       SUM(p.quantity_in_stock) AS Total_Stock,
+       SUM(p.price * p.quantity_in_stock) AS Total_Inventory_Value
+FROM Products p
+JOIN categories cat
+  ON p.category_id = cat.category_id
+GROUP BY cat.category_name
+HAVING SUM(p.quantity_in_stock) > 20
+ORDER BY Total_Inventory_Value DESC;
+
+-- Q23 Calculate Order Statistics for Each Product
+SELECT p. product_1d,
+p. name,
+COUNT (o. order_id) AS Total_Orders, SUM (o. quantity) AS Total_Quantity,
+AVG (o.quantity) AS Average_Quantity,
+MAX (o.quantity) AS Max_Quantity, MIN(o. quantity) AS Min_Quantity
+FROM Products p
+JOIN Orders o
+ON p.product_id = o.product_id
+GROUP BY p.product_id, p. name HAVING SUM (o.quantity) >= 2;
+
+--Q24 Calculate Payment Statistics for Each Customer
+SELECT c. customer_id,
+c. name,
+COUNT (pay. payment_id) AS Total_Payments,
+SUM (pay. amount) AS Total_Amount,
+AVG (pay. amount) AS Average_Amount,
+MAX (pay. amount) AS
+Max_Amount,
+MIN (pay. amount) AS Min_Amount
+FROM Customers c
+JOIN Orders o
+ON c.customer_id = o.customer_id
+JOIN Payments pay
+ON o. order_id = pay.order_id
+GROUP BY .customer_id, c. name
+HAVING COUNT (pay .payment_id) >= 2;
+
+-- Q25 Display products priced above the overall average price AND ordered at least once
+SELECT p.product_id,
+       p.name AS Product_Name,
+       p.price,
+       (
+           SELECT ROUND(AVG(price), 2)
+           FROM Products
+       ) AS Overall_Avg_Price
+FROM Products p
+WHERE p.price > (
     SELECT AVG(price)
     FROM Products
-);
+)
+  AND EXISTS (
+      SELECT 1
+      FROM Orders o
+      WHERE o.product_id = p.product_id
+  )
+ORDER BY p.price DESC;
+
 /* 5 التعديلات*/
 --1. UPDATE مع Subquery (IN) — رفع سعر منتجات تصنيف معين بنسبة 10%:
 UPDATE Products
@@ -697,3 +744,75 @@ WHERE category_id IN (
     WHERE category_name = 'Electronics'
 );
 COMMIT;
+
+/*6 التعديلات*/
+/* View 5 */
+-- Display detailed payment and order breakdown for each customer transaction
+CREATE VIEW Customer_Payment_Invoice AS
+SELECT
+    pay.payment_id,
+    o.order_id,
+    c.name AS customer_name,
+    c.email AS customer_email,
+    p.name AS product_name,
+    o.quantity,
+    (o.quantity * p.price) AS order_total,
+    pay.amount AS paid_amount,
+    pay.payment_method,
+    pay.payment_status,
+    pay.payment_date
+FROM Payments pay
+INNER JOIN Orders o ON pay.order_id = o.order_id
+INNER JOIN Customers c ON o.customer_id = c.customer_id
+INNER JOIN Products p ON o.product_id = p.product_id;
+
+
+
+
+/* View 6 */
+-- Display comprehensive shipment tracking with customer, product, and category details
+CREATE VIEW Shipment_Delivery_Overview AS
+SELECT
+    s.shipment_id,
+    o.order_id,
+    c.name AS customer_name,
+    p.name AS product_name,
+    cat.category_name,
+    s.address,
+    s.shipped_date,
+    s.status,
+    CASE
+        WHEN s.shipped_date IS NULL THEN 'Awaiting Dispatch'
+        WHEN s.status = 'Delivered' THEN 'Completed'
+        ELSE 'Active Delivery'
+    END AS tracking_stage
+FROM Shipments s
+INNER JOIN Orders o ON s.order_id = o.order_id
+INNER JOIN Customers c ON o.customer_id = c.customer_id
+INNER JOIN Products p ON o.product_id = p.product_id
+INNER JOIN categories cat ON p.category_id = cat.category_id;
+
+
+
+
+
+/* View 7 */
+-- Display detailed order breakdown for high-value orders exceeding the average product price
+CREATE VIEW High_Value_Order_Details AS
+SELECT
+    o.order_id,
+    c.customer_id,
+    c.name AS customer_name,
+    p.product_id,
+    p.name AS product_name,
+    p.price AS unit_price,
+    o.quantity,
+    (o.quantity * p.price) AS total_order_value,
+    o.order_date
+FROM Orders o
+INNER JOIN Customers c ON o.customer_id = c.customer_id
+INNER JOIN Products p ON o.product_id = p.product_id
+WHERE (o.quantity * p.price) > (
+    SELECT AVG(price)
+    FROM Products
+);
